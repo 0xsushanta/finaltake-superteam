@@ -1,0 +1,268 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EDITOR
+  YOUTUBER
+}
+
+enum ProjectStatus {
+  DRAFT
+  IN_PROGRESS
+  IN_REVIEW
+  REVISION_REQUESTED
+  APPROVED
+  PUBLISHING
+  PUBLISHED
+  FAILED
+}
+
+enum VideoType {
+  RAW
+  EDITED
+}
+
+enum UploadSessionKind {
+  VIDEO
+  THUMBNAIL
+}
+
+enum UploadSessionStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  FAILED
+}
+
+// ─── Auth Models (better-auth) ───
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(YOUTUBER)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions      Session[]
+  accounts      Account[]
+  ownedProjects Project[] @relation("ProjectOwner")
+  editProjects  Project[] @relation("ProjectEditor")
+  sentInvitations ProjectInvitation[] @relation("InvitationInviter")
+  acceptedInvitations ProjectInvitation[] @relation("InvitationAcceptedBy")
+  reviews       Review[]
+  comments      Comment[]
+  paymentIntents PaymentIntent[]
+}
+
+model PaymentIntent {
+  id             String    @id @default(uuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token          String
+  mint           String?
+  amountLamports BigInt?
+  usdPerSol      Decimal?
+  reference      String    @unique
+  signature      String?   @unique
+  createdAt      DateTime  @default(now())
+  expiresAt      DateTime
+  paidAt         DateTime?
+  coverageEndsAt DateTime?
+  network        String    @default("devnet")
+  payer          String?
+  sourceMint     String?
+  sourceAmount   BigInt?
+  quoteExpiresAt DateTime?
+  messageHash    String?
+
+  @@index([userId, coverageEndsAt])
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  providerId            String
+  accountId             String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// ─── App Models ───
+
+model Project {
+  id          String        @id @default(uuid())
+  title       String
+  description String?
+  publishCaption String?
+  publishDescription String?
+  status      ProjectStatus @default(DRAFT)
+  deadline    DateTime?
+
+  ownerId  String
+  owner    User    @relation("ProjectOwner", fields: [ownerId], references: [id])
+  editorId String?
+  editor   User?   @relation("ProjectEditor", fields: [editorId], references: [id])
+
+  videos   Video[]
+  invitations ProjectInvitation[]
+  reviews  Review[]
+  comments Comment[]
+
+  youtubeVideoId String?
+  youtubeUrl     String?
+  publishedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+  @@index([editorId])
+}
+
+model ProjectInvitation {
+  id           String    @id @default(uuid())
+  tokenHash    String    @unique
+  projectId    String
+  inviterId    String
+  acceptedById String?
+  invitedEmail String?
+  expiresAt    DateTime?
+  acceptedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  inviter    User    @relation("InvitationInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  acceptedBy User?   @relation("InvitationAcceptedBy", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@index([projectId])
+  @@index([expiresAt])
+}
+
+model Video {
+  id         String    @id @default(uuid())
+  type       VideoType
+  fileName   String
+  fileSize   BigInt
+  mimeType   String
+  duration   Int?
+  objectKey  String    @unique
+  bucketName String    @default("assets")
+
+  thumbnailKey String?
+
+  projectId    String
+  project      Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploadedById String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([projectId, type])
+  @@index([uploadedById])
+}
+
+// Server-authoritative record of an authorized upload. The object key is
+// generated here, never supplied by the client, and confirmation is idempotent.
+// Scalar IDs are used intentionally (matching Video.uploadedById) so cleanup or
+// account deletion never cascades into in-flight storage sessions.
+model UploadSession {
+  id     String              @id @default(uuid())
+  kind   UploadSessionKind
+  status UploadSessionStatus @default(PENDING)
+
+  projectId String
+  userId    String
+  videoType VideoType?
+
+  bucketName String
+  objectKey  String @unique
+
+  fileName String
+  fileSize BigInt
+  mimeType String
+
+  // For THUMBNAIL sessions: the EDITED video the thumbnail will be attached to.
+  targetVideoId String?
+  // For VIDEO sessions: the Video created when confirmation succeeds.
+  resultVideoId String?
+
+  expiresAt   DateTime
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([projectId])
+  @@index([userId])
+  @@index([status, expiresAt])
+}
+
+model Review {
+  id       String  @id @default(uuid())
+  approved Boolean
+  note     String?
+  videoId  String
+
+  projectId  String
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reviewerId String
+  reviewer   User    @relation(fields: [reviewerId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([projectId])
+}
+
+model Comment {
+  id        String @id @default(uuid())
+  body      String
+  timestamp Int?
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User    @relation(fields: [authorId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt, id])
+}
