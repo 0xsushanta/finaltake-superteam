@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="128" viewBox="0 0 520 128" role="img" aria-label="Finaltake">
+  <g transform="translate(7 3) scale(1.6)">
+    <path fill="#1a1b20" d="M11 9h31l13 13v8H24v8h24l7 7v9H24v6H11V9Z"/>
+    <path fill="#5a82c1" d="M42 9v13h13L42 9Z"/>
+  </g>
+  <text x="112" y="87" fill="#1a1b20" font-family="Allo, Arial, sans-serif" font-size="49" font-weight="600" letter-spacing="-2.7">finaltake</text>
+</svg>

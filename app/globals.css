@@ -1,0 +1,459 @@
+@layer ui-sdk;
+@import "tailwindcss";
+@import "@ui-sdk/core/web.css" layer(components);
+
+:root {
+  --font-body: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+  --font-editorial: "Allo", ui-sans-serif, system-ui, sans-serif;
+}
+
+.finaltake-wallet-control .wallet-adapter-button-trigger,
+.billing-network-trigger[data-slot="select-trigger"] {
+  height: 40px;
+  min-width: 146px;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid #ffffff;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--color-canvas);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.finaltake-wallet-control .wallet-adapter-button-trigger:not([disabled]):hover,
+.billing-network-trigger[data-slot="select-trigger"]:hover {
+  background: #f5f5f6;
+  border-color: #f5f5f6;
+}
+
+.finaltake-wallet-control .wallet-adapter-button-trigger:not([disabled]):focus-visible,
+.billing-network-trigger[data-slot="select-trigger"]:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.finaltake-wallet-control .wallet-adapter-button-start-icon,
+.finaltake-wallet-control .wallet-adapter-button-start-icon img {
+  width: 18px;
+  height: 18px;
+}
+
+.finaltake-wallet-control .wallet-adapter-button-start-icon {
+  margin-right: 9px;
+}
+
+.billing-checkout {
+  background: #18191d;
+}
+
+.billing-result-backdrop[data-slot="dialog-backdrop"] {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.7);
+}
+
+.billing-result-content[data-slot="dialog-content"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  padding: 24px;
+  border: 1px solid var(--color-stroke);
+  border-radius: 14px;
+  background: #191c22;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4);
+}
+
+.billing-result-content .billing-primary-button:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+.billing-network-trigger[data-slot="select-trigger"] {
+  width: 146px;
+  gap: 12px;
+}
+
+.billing-network-menu[data-slot="select-content"] {
+  width: 146px;
+  min-width: 146px;
+  padding: 4px;
+  border: 1px solid var(--color-stroke);
+  border-radius: 9px;
+  background: #191c22;
+  color: var(--color-ink);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.35);
+}
+
+.billing-network-menu [data-slot="select-item"] {
+  min-height: 36px;
+  border-radius: 6px;
+  color: var(--color-ink);
+  font-size: 13px;
+}
+
+.billing-network-menu [data-slot="select-item"][data-highlighted],
+.billing-network-menu [data-slot="select-item"][data-selected] {
+  background: #242a33;
+}
+
+@media (max-width: 480px) {
+  .billing-header-controls {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .billing-header-controls .billing-network-trigger[data-slot="select-trigger"],
+  .billing-header-controls .finaltake-wallet-control {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+  }
+
+  .billing-header-controls .wallet-adapter-button-trigger {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.billing-checkout-header,
+.billing-intent-panel {
+  padding: 20px;
+}
+
+.billing-checkout-header {
+  display: grid;
+  gap: 18px;
+}
+
+.billing-token-section {
+  display: grid;
+  gap: 8px;
+}
+
+.billing-token-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.billing-token-button {
+  height: 42px;
+  min-width: 0;
+  border: 1px solid #6d707a;
+  border-radius: 9px;
+  background: #23252b;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.billing-token-button:hover:not(:disabled) {
+  border-color: #747780;
+  background: #292c33;
+}
+
+.billing-token-button[data-selected] {
+  border-color: #a4a7b0;
+  background: #30333b;
+  box-shadow: inset 0 0 0 1px #a4a7b0;
+}
+
+.billing-token-button[data-selected]:hover:not(:disabled) {
+  border-color: #bfc1c8;
+  background: #363942;
+}
+
+.billing-token-button:disabled {
+  opacity: 0.5;
+}
+
+.billing-intent-panel {
+  display: grid;
+  gap: 16px;
+  border-top: 1px solid #303239;
+  background: #1c1e23;
+}
+
+.billing-amount-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.billing-amount {
+  font-size: 26px;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+.billing-network {
+  line-height: 1.4;
+}
+
+.billing-action-group {
+  display: grid;
+  gap: 12px;
+}
+
+.billing-token-button:focus-visible,
+.billing-primary-button:focus-visible,
+.billing-text-button:focus-visible,
+.billing-details-trigger:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+.billing-primary-button {
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid #ffffff;
+  border-radius: 9px;
+  background: #ffffff;
+  color: var(--color-canvas);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.billing-primary-button:hover:not(:disabled) {
+  border-color: #f5f5f6;
+  background: #f5f5f6;
+}
+
+.billing-primary-button:disabled {
+  border-color: var(--color-stroke);
+  background: #34353a;
+  color: var(--color-soft-ink);
+  opacity: 1;
+}
+
+.billing-pay-button {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+}
+
+.billing-text-button {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.billing-text-button:hover {
+  color: var(--color-brand-dark);
+  background: transparent;
+}
+
+.billing-qr-button {
+  display: block;
+  margin: 0 auto;
+  font-size: 13px;
+}
+
+.billing-qr-panel {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  text-align: center;
+}
+
+.billing-details-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 42px;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid var(--color-stroke);
+  border-bottom: 1px solid #303239;
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-soft-ink);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 0 2px;
+  text-align: left;
+}
+
+.billing-details-trigger:hover {
+  color: var(--color-ink);
+}
+
+.billing-details-address {
+  margin-left: auto;
+  color: var(--color-muted-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.billing-details-chevron {
+  flex: none;
+  color: var(--color-muted-ink);
+  transition: transform 200ms ease;
+}
+
+.billing-details-trigger[data-open] .billing-details-chevron {
+  transform: rotate(180deg);
+}
+
+.billing-details-list {
+  padding-top: 12px;
+}
+
+.billing-status {
+  border-top: 1px solid #303239;
+  padding: 12px 20px;
+  background: #1c1e23;
+  line-height: 1.45;
+}
+
+.wallet-adapter-modal-wrapper,
+.wallet-adapter-dropdown-list {
+  font-family: "Allo", var(--font-body);
+  background: #191c22;
+}
+
+.wallet-adapter-modal-wrapper .wallet-adapter-button,
+.wallet-adapter-dropdown-list .wallet-adapter-button {
+  font-family: inherit;
+}
+
+.wallet-adapter-modal-middle-button {
+  background: #ffffff;
+  color: var(--color-canvas);
+}
+
+.wallet-adapter-modal-middle-button:hover:not(:disabled) {
+  background: #f5f5f6;
+}
+
+.wallet-adapter-modal-list .wallet-adapter-button:hover,
+.wallet-adapter-dropdown-list .wallet-adapter-button:hover {
+  background: #242a33;
+}
+
+@theme inline {
+  --font-sans: "Allo", var(--font-body);
+  --font-display: "Allo", var(--font-body);
+  --font-mono: ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #0b0b0d;
+  --color-surface: #151518;
+  --color-panel: #202025;
+  --color-ink: #f5f5f6;
+  --color-soft-ink: #c4c4ca;
+  --color-muted-ink: #a1a1aa;
+  --color-stroke: #35353c;
+  --color-brand: #8fb7f4;
+  --color-brand-dark: #b7d0f7;
+  --color-brand-soft: #1b2b40;
+  --color-signal: #163322;
+  --color-signal-ink: #91e0a7;
+
+  --color-danger: #f28e92;
+  --color-danger-soft: #301b1e;
+  --color-danger-stroke: #70383c;
+  --color-danger-ink: #ffc6c8;
+}
+
+@layer base {
+  * {
+    @apply border-stroke;
+  }
+
+  html {
+    @apply bg-canvas scroll-smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    @apply min-h-screen bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-sans tracking-[-0.03em];
+  }
+
+  .font-display {
+    font-family: "Allo", var(--font-body), sans-serif;
+  }
+
+  a {
+    @apply outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+
+  ::selection {
+    background-color: #8fb7f4;
+    color: #0b0b0d;
+  }
+}
+
+@layer components {
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    font-family: "Allo", var(--font-body), sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .brand-lockup img {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: 6px;
+  }
+
+  .brand-lockup-large {
+    gap: 10px;
+    font-size: 21px;
+  }
+
+  .brand-lockup-large img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .surface-card {
+    @apply rounded-2xl bg-surface shadow-[0_0_0_1px_rgb(255_255_255_/_0.08),0_20px_50px_-40px_rgb(0_0_0_/_0.9)];
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition-duration: 0s !important;
+    }
+  }
+}

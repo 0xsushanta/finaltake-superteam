@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Finaltake: Send the cut. Keep the channel.">
+  <rect width="1200" height="630" fill="#0b0b0d"/>
+  <g transform="translate(76 74) scale(.3625)">
+    <rect width="160" height="160" rx="36" fill="#1a1b20"/>
+    <rect x=".5" y=".5" width="159" height="159" rx="35.5" fill="none" stroke="#34363d"/>
+    <g transform="translate(8 8) scale(2.2)">
+      <path fill="#f5f5f6" d="M11 9h31l13 13v8H24v8h24l7 7v9H24v6H11V9Z"/>
+      <path fill="#8fb7f4" d="M42 9v13h13L42 9Z"/>
+    </g>
+  </g>
+  <text x="152" y="114" fill="#f5f5f6" font-family="Allo, Arial, Helvetica, sans-serif" font-size="35" font-weight="600" letter-spacing="-1.8">finaltake</text>
+  <text x="76" y="295" fill="#f5f5f6" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="600" letter-spacing="-3">Send the cut.</text>
+  <text x="76" y="375" fill="#f5f5f6" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="600" letter-spacing="-3">Keep the channel.</text>
+  <text x="80" y="438" fill="#a1a1aa" font-family="Arial, Helvetica, sans-serif" font-size="23">Footage, review and creator approval in one project.</text>
+  <rect x="714" y="166" width="408" height="316" rx="18" fill="#151518" stroke="#35353c"/>
+  <text x="746" y="212" fill="#f5f5f6" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600">Episode 08</text>
+  <rect x="989" y="186" width="101" height="30" rx="15" fill="#342817"/>
+  <text x="1004" y="206" fill="#e8c47a" font-family="Arial, Helvetica, sans-serif" font-size="13">In review</text>
+  <path d="M714 232h408" stroke="#35353c"/>
+  <text x="746" y="269" fill="#a1a1aa" font-family="Arial, Helvetica, sans-serif" font-size="15">Source footage</text>
+  <text x="746" y="305" fill="#f5f5f6" font-family="Arial, Helvetica, sans-serif" font-size="17">Opening shots.mp4</text>
+  <text x="746" y="355" fill="#a1a1aa" font-family="Arial, Helvetica, sans-serif" font-size="15">Editor cut</text>
+  <text x="746" y="391" fill="#f5f5f6" font-family="Arial, Helvetica, sans-serif" font-size="17">Episode 08 · v3.mp4</text>
+  <path d="M746 416h344" stroke="#35353c"/>
+  <circle cx="753" cy="448" r="5" fill="#91e0a7"/>
+  <text x="769" y="454" fill="#c4c4ca" font-family="Arial, Helvetica, sans-serif" font-size="15">Creator approval before publishing</text>
+</svg>
