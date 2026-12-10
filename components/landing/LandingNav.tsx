@@ -18,9 +18,9 @@ import {
 
 const links = [
   { href: "/#workflow", label: "Workflow" },
+  { href: "/#payments", label: "Payments" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
-  { href: "/#faq", label: "FAQ" },
 ];
 
 export default function LandingNav() {

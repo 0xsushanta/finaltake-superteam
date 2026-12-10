@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s | Finaltake",
   },
   description:
-    "Keep footage, editor cuts, review notes and creator approval in one project. Publish to YouTube without sharing channel passwords.",
+    "Keep footage, review and creator approval in one project. Publish to YouTube from the creator's channel and pay for access with Solana.",
   applicationName: "Finaltake",
   keywords: [
     "YouTube workflow",
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     "secure publishing",
     "YouTube automation",
     "content production pipeline",
+    "Solana payments",
   ],
   authors: [{ name: "Finaltake Team" }],
   creator: "Finaltake Team",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
     siteName: "Finaltake",
     title: "Finaltake — Send the cut. Keep the channel.",
     description:
-      "Bring footage, review notes, creator approval and YouTube publishing into one workspace.",
+      "Bring footage, review notes, approval and YouTube publishing into one workspace. Pay for Creator access on Solana.",
     images: [
       {
         url: "/finaltake-og.svg",
@@ -69,9 +70,7 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: [
-      { url: "/finaltake-mark.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/finaltake-mark.svg", type: "image/svg+xml" }],
     shortcut: "/finaltake-mark.svg",
     apple: [{ url: "/finaltake-mark.svg", type: "image/svg+xml" }],
   },

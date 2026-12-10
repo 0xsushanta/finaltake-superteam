@@ -2,13 +2,14 @@ import Link from "next/link";
 import Brand from "@/components/Brand";
 import { GitHubMark } from "./icons";
 
-const GITHUB_URL = "https://github.com/0xsushanta/publisher";
+const GITHUB_URL = "https://github.com/0xsushanta/finaltake-superteam";
 
 const groups = [
   {
     title: "Product",
     links: [
       { href: "/#workflow", label: "Workflow", external: false },
+      { href: "/#payments", label: "Payments", external: false },
       { href: "/pricing", label: "Pricing", external: false },
       { href: "/#faq", label: "FAQ", external: false },
     ],
@@ -47,8 +48,8 @@ export default function LandingFooter() {
               <Brand />
             </Link>
             <p className="l-footer-tagline">
-              Keep creators and editors on one project, from the first file to the
-              creator&apos;s approval.
+              Keep creators and editors on one project, from the first file to
+              the creator&apos;s approval.
             </p>
             <a
               href={GITHUB_URL}
@@ -62,7 +63,11 @@ export default function LandingFooter() {
           </div>
 
           {groups.map((group) => (
-            <nav key={group.title} className="l-footer-col" aria-label={group.title}>
+            <nav
+              key={group.title}
+              className="l-footer-col"
+              aria-label={group.title}
+            >
               <h2>{group.title}</h2>
               <ul>
                 {group.links.map((link) => (
@@ -82,8 +87,13 @@ export default function LandingFooter() {
         </div>
 
         <div className="l-footer-bottom">
-          <p>&copy; {new Date().getFullYear()} Finaltake. All rights reserved.</p>
-          <p>YouTube is a third-party service. Channel access stays with the creator.</p>
+          <p>
+            &copy; {new Date().getFullYear()} Finaltake. All rights reserved.
+          </p>
+          <p>
+            YouTube is a third-party service. Channel access stays with the
+            creator.
+          </p>
         </div>
       </div>
     </footer>

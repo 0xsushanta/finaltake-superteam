@@ -1,112 +1,74 @@
 import { HueIcon, IconCheckFillDuo18, Icons } from "./icons";
 
-const check = <IconCheckFillDuo18 size={13} style={{ color: "var(--good)" }} />;
-
 export default function Workflow() {
   return (
     <section id="workflow" className="l-section scroll-mt-24">
       <div className="l-container">
         <div className="l-section-head">
-          <div className="l-section-head-copy">
-            <h2 className="l-h2">Three steps, one project.</h2>
-            <p className="l-body">
-              The brief, each cut and every note stay in the same place from upload
-              to approval.
-            </p>
-          </div>
+          <h2 className="l-h2">One project, from footage to publish.</h2>
+          <p className="l-body">
+            The brief, every cut and the creator&apos;s decision stay together.
+          </p>
         </div>
 
         <div className="l-flow">
           <article className="l-flow-step">
-            <p className="l-step-kicker">
-              <span className="l-mono">01</span>
-              <HueIcon icon={Icons.folder} tone="blue" size={15} />
-              Files
-            </p>
-            <h3 className="l-step-title">Everything starts in one project</h3>
-            <p className="l-step-copy">
-              The brief, source footage, current cut and thumbnail sit beside the
-              work they describe.
-            </p>
-            <div className="l-well l-mini">
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.video} tone="blue" size={14} />
-                <span className="l-mini-row-strong">Source footage</span>
-                <span className="l-mini-end l-mono">4 files</span>
-              </div>
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.film} tone="violet" size={14} />
-                <span className="l-mini-row-strong">Editor cut</span>
-                <span className="l-mini-end l-mono">08:42</span>
-              </div>
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.image} tone="pink" size={14} />
-                <span className="l-mini-row-strong">Thumbnail</span>
-                <span className="l-mini-end">{check}</span>
-              </div>
-            </div>
-          </article>
-
-          <article className="l-flow-step">
-            <p className="l-step-kicker">
-              <span className="l-mono">02</span>
-              <HueIcon icon={Icons.note} tone="orange" size={15} />
-              Review
-            </p>
-            <h3 className="l-step-title">Notes on the exact frame</h3>
-            <p className="l-step-copy">
-              Feedback lands at the timestamp that needs work, so nobody has to
-              describe the moment on a call.
-            </p>
-            <div className="l-well l-mini">
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.clock} tone="orange" size={14} />
-                <span className="l-mini-row-strong">Creator note</span>
-                <span className="l-mini-end l-mono" style={{ color: "var(--accent)" }}>
-                  02:14
-                </span>
-              </div>
-              <p className="l-mini-note">
-                Give the opening shot a little more room.
+            <span className="l-flow-number">01</span>
+            <div className="l-flow-copy">
+              <h3>Bring the work together</h3>
+              <p>
+                Keep source footage, the brief, editor cuts and thumbnails in
+                one project.
               </p>
-              <div className="l-mini-track" style={{ marginTop: 12 }} aria-hidden="true">
-                <span className="l-mini-track-fill" />
-                <span className="l-mini-mark" style={{ left: "24%" }} />
-                <span
-                  className="l-mini-mark l-mini-mark--accent"
-                  style={{ left: "38%" }}
-                />
-              </div>
+            </div>
+            <div className="l-flow-proof" aria-hidden="true">
+              <span>
+                <HueIcon icon={Icons.video} tone="blue" size={15} /> Source
+                footage
+              </span>
+              <span>
+                <HueIcon icon={Icons.film} tone="blue" size={15} /> Episode 08 ·
+                v3.mp4
+              </span>
+              <span>
+                <HueIcon icon={Icons.image} tone="blue" size={15} /> Thumbnail
+              </span>
             </div>
           </article>
 
           <article className="l-flow-step">
-            <p className="l-step-kicker">
-              <span className="l-mono">03</span>
-              <HueIcon icon={Icons.approve} tone="green" size={15} />
-              Approval
-            </p>
-            <h3 className="l-step-title">The creator makes the call</h3>
-            <p className="l-step-copy">
-              Approve the cut, then publish from the connected YouTube account. No
-              password changes hands.
-            </p>
-            <div className="l-well l-mini">
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.approve} tone="green" size={14} />
-                <span className="l-mini-row-strong">Final approval</span>
-                <span className="l-mini-end">Creator</span>
-              </div>
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.publish} tone="blue" size={14} />
-                <span className="l-mini-row-strong">YouTube account</span>
-                <span className="l-mini-end">{check}</span>
-              </div>
-              <div className="l-mini-row">
-                <HueIcon icon={Icons.lock} tone="violet" size={14} />
-                <span className="l-mini-row-strong">Channel password</span>
-                <span className="l-mini-end">Not needed</span>
-              </div>
+            <span className="l-flow-number">02</span>
+            <div className="l-flow-copy">
+              <h3>Review the exact frame</h3>
+              <p>
+                Leave notes at the timestamp that needs work, beside the cut
+                everyone sees.
+              </p>
+            </div>
+            <div className="l-flow-proof l-flow-proof-note" aria-hidden="true">
+              <span className="l-flow-time">02:14</span>
+              <span>Give the opening shot a little more room.</span>
+              <span className="l-flow-author">Alex · Creator</span>
+            </div>
+          </article>
+
+          <article className="l-flow-step">
+            <span className="l-flow-number">03</span>
+            <div className="l-flow-copy">
+              <h3>Approve, then publish</h3>
+              <p>
+                The creator approves the final cut and publishes from their
+                connected YouTube account.
+              </p>
+            </div>
+            <div
+              className="l-flow-proof l-flow-proof-approval"
+              aria-hidden="true"
+            >
+              <span>
+                <IconCheckFillDuo18 size={15} /> Final cut approved
+              </span>
+              <span>Channel password never shared</span>
             </div>
           </article>
         </div>

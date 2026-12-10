@@ -10,8 +10,8 @@ export default function LandingPricing() {
           <div className="l-section-head-copy">
             <h2 className="l-h2">Five days free. $5 each month after.</h2>
             <p className="l-body">
-              Pay manually in devnet SOL after your trial.
-              These test tokens have no cash value.
+              Pay manually on Solana for each month. Use mainnet SOL or an
+              eligible wallet token, or try devnet SOL with no cash value.
             </p>
           </div>
         </div>

@@ -25,7 +25,7 @@ export default function FAQ({
             What the beta does today, and what is still being built.
           </p>
           <a
-            href="https://github.com/0xsushanta/publisher/issues"
+            href="https://github.com/0xsushanta/finaltake-superteam/issues"
             target="_blank"
             rel="noreferrer"
             className="l-link l-link-quiet l-faq-link"

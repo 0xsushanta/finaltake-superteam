@@ -6,6 +6,7 @@ import FAQ from "@/components/landing/FAQ";
 import ForTeams from "@/components/landing/ForTeams";
 import Hero from "@/components/landing/Hero";
 import LandingPricing from "@/components/landing/LandingPricing";
+import PaymentStory from "@/components/landing/PaymentStory";
 import Workflow from "@/components/landing/Workflow";
 
 export default async function Home() {
@@ -16,6 +17,7 @@ export default async function Home() {
     <>
       <Hero />
       <Workflow />
+      <PaymentStory />
       <ForTeams />
       <LandingPricing />
       <FAQ />

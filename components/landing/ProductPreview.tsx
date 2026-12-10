@@ -36,7 +36,7 @@ export default function ProductPreview() {
           <div className="l-preview-section">
             <h3>Editor cuts</h3>
             <div className="l-preview-file">
-              <HueIcon icon={Icons.film} tone="violet" size={15} />
+              <HueIcon icon={Icons.film} tone="blue" size={15} />
               <span>Episode 08 · v3.mp4</span>
               <small>08:42</small>
             </div>

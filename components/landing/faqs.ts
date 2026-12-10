@@ -9,7 +9,13 @@ export const landingFaqs: Faq[] = [
     value: "trial",
     question: "Is there a free trial?",
     answer:
-      "Yes. Creator access is free for five days from signup. After that, the quoted amount of devnet SOL adds one month of access. Devnet SOL has no cash value.",
+      "Yes. Creator access is free for five days from signup. After that, one manual Solana payment adds a month of access. You can use mainnet SOL, an eligible wallet token, or devnet SOL for testing. Devnet SOL has no cash value.",
+  },
+  {
+    value: "payment-checks",
+    question: "How is a wallet payment checked?",
+    answer:
+      "You review and sign the payment in your wallet. Finaltake checks the amount and receiving wallet, then waits for a finalized Solana transfer before adding access. Token payments also check the swap route and simulate the combined transaction before signing.",
   },
   {
     value: "editor-password",
@@ -48,7 +54,7 @@ export const pricingFaqs: Faq[] = [
     value: "billing",
     question: "When do I pay?",
     answer:
-      "After the five-day trial, pay the quoted amount of devnet SOL manually for one month of Creator access. These test tokens have no cash value, and there is no automatic charge.",
+      "After the five-day trial, pay manually for one month of Creator access. Choose mainnet SOL or an eligible wallet token, or use devnet SOL for testing. Devnet SOL has no cash value. There is no automatic charge.",
   },
   {
     value: "cancel",

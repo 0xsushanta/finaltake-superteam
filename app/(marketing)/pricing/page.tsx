@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = {
   title: "Pricing",
   description:
-    "Try Creator free for five days, then pay $5 per month in Solana devnet SOL.",
+    "Try Creator free for five days, then pay $5 manually for a month with Solana mainnet or devnet.",
 };
 
 export default function PricingPage() {
@@ -23,7 +23,8 @@ export default function PricingPage() {
       <section className="l-page-hero l-container">
         <h1 className="l-h1">One place for the whole video.</h1>
         <p className="l-body-lg">
-          Try Creator free for five days. Then pay the quoted amount of devnet SOL for each month.
+          Try Creator free for five days. Then pay manually on Solana for each
+          month of access.
         </p>
       </section>
 
@@ -53,7 +54,9 @@ export default function PricingPage() {
               </Link>
             </div>
             <p className="l-plan-footnote">
-              New payments use devnet SOL, which has no cash value. Payments do not renew automatically.
+              Mainnet accepts SOL or eligible wallet tokens. Devnet SOL is a
+              test option with no cash value. Payments do not renew
+              automatically.
             </p>
             <div className="l-plan-list">
               {creatorFeatures.map((feature) => (
