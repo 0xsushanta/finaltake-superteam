@@ -67,3 +67,70 @@ export { agent }
 - `allow` returns `true`, `false`, or a `Promise<boolean>` for your own confirmation UI. Without it, steps on `data-agent-confirm` fail with "Needs a person".
 - In Next.js and other server rendering setups, create the bridge in client code only, like a `"use client"` module imported by a client component.
 
+## Prove it with a test
+
+Write this test for every interface you build. It runs in jsdom with the framework's testing library, after the [jsdom stubs](testing.md#jsdom), since a Select opens to resolve an item by its label. This is React; the other frameworks render the same way their own tests do:
+
+```tsx
+import { render, screen } from "@testing-library/react"
+import { createAgent } from "@ui-sdk/react/agent"
+import { expect, test } from "vitest"
+import { ProjectSettings } from "./project-settings"
+
+test("an agent can find and change every setting", async () => {
+  const agent = createAgent()
+  render(<ProjectSettings />)
+
+  const components = agent
+    .snapshot()
+    .filter((entry) => !entry.offPage && entry.component !== "more")
+  for (const entry of components) {
+    expect(
+      entry.label,
+      `${entry.component} ${entry.ref} has no name`
+    ).toBeTruthy()
+  }
+  const labels = components.map((entry) => entry.label)
+  for (const label of ["Project name", "Visibility", "Weekly digest"]) {
+    expect(labels, `${label} is missing from the snapshot`).toContain(label)
+  }
+
+  const result = await agent.act({
+    steps: [
+      { ref: "Project name", action: "setValue", args: ["Atlas"] },
+      { ref: "Visibility", action: "setValue", args: ["Internal"] },
+    ],
+  })
+  expect(result.ok, result.error?.message).toBe(true)
+  expect(screen.getByLabelText<HTMLInputElement>("Project name").value).toBe(
+    "Atlas"
+  )
+})
+```
+
+- The entry with `component: "more"` comes last when the page has more than 100 components, and says how many `query` can find.
+- Create one bridge per test file: it has no `destroy`, and it remembers components earlier tests removed as `offPage`. Unmount between tests: with Vitest, Testing Library only cleans up when `globals: true` is set, so otherwise add `afterEach(cleanup)`.
+- Don't filter entries out of the label check. An unnamed entry is a control an agent can't find: name it or hide it.
+- List every control the task names in the `labels` check, so a control the bridge can't see fails the test. Add one `act` step for every control the task names, using the words a person would use. If a step fails, its `error.message` says why, like an ambiguous label with each match's ref.
+- For a `data-agent-confirm` control, give the file's one bridge an `allow` you can flip, and assert the step is refused, then runs:
+
+  ```ts
+  let approve = false
+  const agent = createAgent({ allow: (step) => !step.confirm || approve })
+  const remove = {
+    steps: [
+      { ref: "Delete project", action: "press", args: ["Delete forever"] },
+    ],
+  }
+
+  expect((await agent.act(remove)).ok).toBe(false)
+  approve = true
+  expect((await agent.act(remove)).ok).toBe(true)
+  ```
+
+- A refused press closes the dialog it opened before `act` returns.
+- `press` with a button's text opens a closed dialog or menu to find it, and `press` with no text opens it through its trigger. Once a dialog is open, its label is its title, not the trigger's text.
+- `act` can return `ok: true` while a change callback cancelled a value. Check `result.values` or the DOM, not only `ok`.
+- **An agent needs to find the choices an action takes.** The snapshot lists a component's `items` with it: the item and tab parts on the page, named by their text, or else its data when there are 10 or fewer. Data comes from the state's `items`, or from `agent.items` for any action, like a stepper's `goTo`. Longer lists come back from `query({ within: "<label>" })`. In the agent test, take the value from `snapshot()` or `query`, not from your own data. `query` resolves to a list of components or `{ error }`, so check which before you destructure it.
+
+Also look at the snapshot once by hand (`console.log(JSON.stringify(agent.snapshot(), null, 2))`): every entry should have a label a person would recognize, the actions you expect, and no `"actions": []` on a custom primitive that should do something.
