@@ -49,8 +49,10 @@ const sections: LegalSection[] = [
             troubleshooting.
           </li>
           <li>
-            <strong>Payments:</strong> payment request references, the SOL amount, transaction signatures and access dates. Wallet addresses
-            and transactions on Solana devnet are publicly visible.
+            <strong>Payments:</strong> payment request references, the SOL
+            amount, the selected network and token, wallet addresses,
+            transaction signatures and access dates. Wallet addresses and
+            transactions on Solana devnet and mainnet are publicly visible.
           </li>
         </ul>
       </>
@@ -65,9 +67,8 @@ const sections: LegalSection[] = [
         content to let creators and assigned editors upload, review and approve
         work. When the creator chooses to publish, Finaltake uses the connected
         Google account to upload the approved cut to YouTube with the visibility
-        the creator selects.
-        We use payment records to verify Creator access and session and request
-        data to operate and protect the service.
+        the creator selects. We use payment records to verify Creator access and
+        session and request data to operate and protect the service.
       </p>
     ),
   },
@@ -80,9 +81,11 @@ const sections: LegalSection[] = [
           A project&apos;s creator and assigned editor can see the project
           information needed for their work. Finaltake uses service providers
           for Google sign-in, YouTube publishing, database and file storage, and
-          session and rate-limit storage. Alchemy provides the Solana devnet RPC
-          used to verify payments. Project content is sent to YouTube only when
-          the creator starts publishing.
+          session and rate-limit storage. Solana RPC providers process payment
+          checks; the devnet connection uses Alchemy. CoinGecko supplies price
+          and token market data, and Jupiter supplies token information and swap
+          routes for eligible mainnet token payments. Project content is sent to
+          YouTube only when the creator starts publishing.
         </p>
         <p>We do not sell your personal information or project content.</p>
       </>

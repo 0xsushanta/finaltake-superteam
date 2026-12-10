@@ -1,10 +1,10 @@
 # Finaltake
 
-**The production operating system for YouTube teams.**
+**A production workspace for YouTube creators and editors.**
 
 Finaltake replaces the scattered mess of Drive links, Telegram uploads, and timestamped WhatsApp feedback with one focused workspace for creators and their editors — from raw footage delivery to a published YouTube video.
 
-Built for teams that ship on a schedule, not for social feeds.
+Built for teams that ship on a schedule. Creators get a five-day trial, then buy Creator access in one-month increments with Solana payments.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
@@ -42,6 +42,7 @@ Finaltake collapses that workflow into a single project with a clear owner, a cl
 - Review the edited cut, leave timestamped comments, and request revisions.
 - Approve a project and publish it to YouTube without leaving the workspace.
 - Track every project from `DRAFT` to `PUBLISHED`.
+- Manage Creator access with a manual $5 Solana payment on devnet or mainnet.
 
 ### For editors
 
@@ -83,6 +84,9 @@ flowchart LR
     subgraph Cloud
         NS[(Neon Object Storage)]
         YT[YouTube Data API]
+        CG[CoinGecko API]
+        JP[Jupiter API]
+        SOL[Solana RPC]
     end
 
     B -->|HTTPS| UI
@@ -95,6 +99,10 @@ flowchart LR
     API --> RD
     API -->|Presign / verify| NS
     API -->|Upload video| YT
+    API -->|SOL price and token markets| CG
+    API -->|Token discovery and swap build| JP
+    API -->|Verify finalized payments| SOL
+    B -->|Wallet-signed payment| SOL
 ```
 
 ### Upload pipeline
@@ -129,6 +137,64 @@ Key guarantees:
 
 ---
 
+## Creator billing and payments
+
+Creator access starts with a **five-day trial**. After that, each confirmed **$5 payment adds one calendar month**. Payments are started by the creator; there is no automatic charge or recurring subscription. A creator can renew during the final seven days of paid access. Editors work in projects whose creator still has access.
+
+The checkout at `/billing` offers three paths:
+
+| Network        | Payment asset      | What happens                                                                                                    |
+| -------------- | ------------------ | --------------------------------------------------------------------------------------------------------------- |
+| Solana devnet  | Native SOL         | The connected wallet sends the quoted SOL amount. This is a test-network payment; devnet SOL has no cash value. |
+| Solana mainnet | Native SOL         | The wallet reviews and signs a simulated SOL transfer to the configured recipient.                              |
+| Solana mainnet | Eligible SPL token | Jupiter swaps the token to SOL and the same transaction transfers the quoted SOL amount to the recipient.       |
+
+All three paths settle in **SOL**. The server creates a `PaymentIntent` for the configured recipient with the network, exact lamport amount, a unique Solana Pay reference, and a 15-minute expiry. Access changes only after the server finds and verifies a **finalized** transaction on the intended network. A signature or wallet success message alone does not grant access.
+
+```mermaid
+sequenceDiagram
+    actor Creator
+    participant App as Finaltake
+    participant CG as CoinGecko
+    participant JP as Jupiter
+    participant Wallet
+    participant Chain as Solana
+    Creator->>App: Choose network and payment asset
+    App->>CG: Fetch fresh SOL/USD quote
+    CG-->>App: Price
+    App-->>Creator: $5 amount in SOL, recipient, expiry
+    opt Mainnet wallet token
+        App->>CG: Read token price and pool data
+        App->>JP: Read token metadata and build token-to-SOL swap
+        JP-->>App: Swap instructions
+        App->>Chain: Simulate swap plus SOL transfer
+    end
+    Creator->>Wallet: Review and sign payment
+    alt Native SOL
+        Wallet->>Chain: Submit transaction
+    else Mainnet wallet token
+        Wallet-->>App: Signed transaction
+        App->>Chain: Submit checked transaction
+    end
+    App->>Chain: Verify finalized transfer and reference
+    Chain-->>App: Finalized transaction details
+    App-->>Creator: Extend Creator access by one month
+```
+
+### What each service does
+
+**CoinGecko sets the dollar value and helps assess tokens.** The server calls CoinGecko's SOL/USD price endpoint when creating an intent. It rejects missing, invalid, or more than five-minute-old prices, calculates `$5 / SOL price`, rounds **up** to whole lamports, and holds that amount in the intent for 15 minutes. For mainnet token checkout, CoinGecko also supplies token prices, liquidity, trading volume, recent trades, and pool price movement. The API key stays on the server.
+
+**Solana carries and proves the payment.** The browser connects through Solana Wallet Adapter. Native SOL checkout uses Solana Pay's transfer builder; each payment includes a unique reference account so the server can find the right transaction. Mainnet native checkout simulates the transfer and checks the estimated fee and balance before the wallet signs. The server checks finality, network, recipient, payer where required, exact lamports, reference, transaction time, and recipient balance increase before recording payment. The `PaymentIntent` stores the signature and access end date; unique database constraints and a transaction keep confirmation idempotent.
+
+**Jupiter makes wallet-token checkout possible.** On mainnet, Finaltake reads the wallet's SPL Token and Token-2022 balances, combines CoinGecko market data with Jupiter token metadata, and shows why a token is or is not eligible. Eligibility checks include liquidity, 24-hour volume and movement, recent trading, Jupiter organic score, authority and holder concentration for unverified tokens, sufficient token value, and SOL for fees. For an eligible token, Jupiter Swap V2 builds a token-to-wrapped-SOL route. Finaltake checks the quoted input, output, slippage, price impact, expected SOL output, and signers, then appends the SOL payment transfer to a **single versioned transaction**. The server simulates it, stores a hash of the message, and gives the unsigned transaction to the wallet. After signing, the server checks the message hash and fee payer, simulates the signed transaction, and submits it. The resulting SOL transfer still needs finalized on-chain verification before access is granted.
+
+The current token screen requires at least **$25,000 liquidity**, **$5,000 volume in 24 hours**, a trade within the past hour, a **Jupiter organic score of at least 40**, and token balance worth at least **$5.15**. It also requires **0.003 SOL** for network fees and account rent. A built route is rejected if its price impact exceeds **2%** or slippage exceeds **1%**.
+
+The token swap quote lasts about **45 seconds**; the parent payment intent lasts **15 minutes**. If a submission is uncertain, the checkout checks payment status before asking the creator to try again. Previously issued devnet USDC and dUSDT intents can still be confirmed until their original expiry; new devnet intents use native SOL.
+
+---
+
 ## Tech stack
 
 | Layer          | Technology                               | Purpose                                           |
@@ -141,6 +207,9 @@ Key guarantees:
 | Cache & limits | Upstash Redis + Ratelimit                | Session storage, project cache, throttling        |
 | Storage        | Neon S3-compatible Object Storage        | Private `assets` bucket for videos and thumbnails |
 | Publishing     | YouTube Data API v3                      | Direct upload of the approved cut                 |
+| Billing        | Solana Pay, Solana Wallet Adapter        | Wallet checkout and payment references            |
+| Pricing        | CoinGecko                                | SOL/USD quotes and token market data              |
+| Token swaps    | Jupiter Swap V2                          | Mainnet token-to-SOL transaction instructions     |
 | Client state   | TanStack Query + Zustand                 | Server cache and local UI state                   |
 | Validation     | Zod                                      | API input contracts                               |
 | Tooling        | pnpm 9, Docker                           | Builds and container deployment                   |
@@ -150,11 +219,11 @@ Key guarantees:
 ## Repository layout
 
 ```text
-publisher/
+finaltake/
 ├── app/                            # Next.js App Router pages and API routes
 ├── components/                     # Landing, projects, chat, video, UI
 ├── hooks/                          # Projects, chat, uploads
-├── lib/                            # Auth, database, realtime, storage, YouTube
+├── lib/                            # Auth, billing, database, storage, YouTube
 ├── prisma/                         # Schema and migrations
 ├── public/                         # Static assets
 ├── test/                           # Node and Vitest suites
@@ -175,12 +244,15 @@ publisher/
 - **Redis** with a connection URL for WebSocket pub/sub (or Docker)
 - A **Neon** project with object storage enabled
 - A **Google Cloud OAuth client** with the YouTube Data API v3 enabled
+- A **CoinGecko Demo API key** for SOL quotes and token market data
+- A **Solana devnet RPC endpoint** from Alchemy and a payment recipient wallet
+- A **Solana mainnet RPC endpoint** and **Jupiter API key** for mainnet token checkout
 
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/0xsushanta/publisher.git
-cd publisher
+git clone https://github.com/0xsushanta/finaltake-superteam.git
+cd finaltake-superteam
 pnpm install
 ```
 
@@ -233,6 +305,14 @@ UPSTASH_REDIS_REST_TOKEN=local-token
 # Redis pub/sub (chat WebSockets, using the redis Node client)
 REDIS_URL=redis://localhost:6379
 
+# Solana payments (server-side RPC and recipient)
+SOLANA_DEVNET_RPC_URL=https://solana-devnet.g.alchemy.com/v2/your-api-key
+SOLANA_MAINNET_RPC_URL=https://solana-mainnet.g.alchemy.com/v2/your-api-key
+SOLANA_PAYMENT_RECIPIENT=your-public-solana-wallet-address
+
+# Pricing and mainnet token swaps (server-side keys)
+COINGECKO_API_KEY=your-coingecko-demo-api-key
+JUPITER_API_KEY=your-jupiter-api-key
 ```
 
 Register this authorized redirect URI in Google Cloud:
@@ -266,39 +346,30 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Environment reference
 
-| Variable                      | Required | Scope           | Description                                                                 |
-| ----------------------------- | -------- | --------------- | --------------------------------------------------------------------------- |
-| `DATABASE_URL`                | Yes      | Server / Prisma | PostgreSQL connection string                                                |
-| `BETTER_AUTH_SECRET`          | Yes      | Server          | Session signing secret, at least 32 characters                              |
-| `BETTER_AUTH_URL`             | Yes      | Server          | Canonical app URL                                                           |
-| `NEXT_PUBLIC_BETTER_AUTH_URL` | Yes      | Client          | Public auth base URL                                                        |
-| `NEXT_PUBLIC_SITE_URL`        | Yes      | Client          | Public site URL                                                             |
-| `GOOGLE_CLIENT_ID`            | Yes      | Server          | Google OAuth client ID                                                      |
-| `GOOGLE_CLIENT_SECRET`        | Yes      | Server          | Google OAuth client secret                                                  |
-| `AWS_ENDPOINT_URL_S3`         | Yes      | Server          | Neon branch S3-compatible endpoint                                          |
-| `AWS_ACCESS_KEY_ID`           | Yes      | Server          | Branch storage access key ID                                                |
-| `AWS_SECRET_ACCESS_KEY`       | Yes      | Server          | Branch storage secret access key                                            |
-| `AWS_REGION`                  | Yes      | Server          | Neon storage region                                                         |
-| `REDIS_URL`                   | No       | Server          | Direct Redis URL for chat pub/sub; derived from Upstash settings if omitted |
-| `UPSTASH_REDIS_REST_URL`      | Yes      | Server          | Redis REST endpoint for sessions/rate limits                                |
-| `UPSTASH_REDIS_REST_TOKEN`    | Yes      | Server          | Redis REST token                                                            |
-| `SOLANA_DEVNET_RPC_URL`       | Yes      | Server          | Alchemy Solana devnet RPC endpoint; keep API key out of client bundles       |
-| `SOLANA_MAINNET_RPC_URL`      | Recommended | Server | Mainnet RPC for token discovery, submission and settlement verification; defaults to the public Solana Mainnet RPC, which may be rate limited |
-| `SOLANA_PAYMENT_RECIPIENT`    | Yes      | Server          | Public wallet address that receives Creator payments                        |
-| `COINGECKO_API_KEY`          | Yes      | Server          | Demo API key for SOL/USD quotes and token market data; keep server-side       |
-| `JUPITER_API_KEY`            | For token payments | Server | Swap V2 and token information API key; keep server-side              |
+| Variable                      | Required           | Scope           | Description                                                                                            |
+| ----------------------------- | ------------------ | --------------- | ------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                | Yes                | Server / Prisma | PostgreSQL connection string                                                                           |
+| `BETTER_AUTH_SECRET`          | Yes                | Server          | Session signing secret, at least 32 characters                                                         |
+| `BETTER_AUTH_URL`             | Yes                | Server          | Canonical app URL                                                                                      |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | Yes                | Client          | Public auth base URL                                                                                   |
+| `NEXT_PUBLIC_SITE_URL`        | Yes                | Client          | Public site URL                                                                                        |
+| `GOOGLE_CLIENT_ID`            | Yes                | Server          | Google OAuth client ID                                                                                 |
+| `GOOGLE_CLIENT_SECRET`        | Yes                | Server          | Google OAuth client secret                                                                             |
+| `AWS_ENDPOINT_URL_S3`         | Yes                | Server          | Neon branch S3-compatible endpoint                                                                     |
+| `AWS_ACCESS_KEY_ID`           | Yes                | Server          | Branch storage access key ID                                                                           |
+| `AWS_SECRET_ACCESS_KEY`       | Yes                | Server          | Branch storage secret access key                                                                       |
+| `AWS_REGION`                  | Yes                | Server          | Neon storage region                                                                                    |
+| `REDIS_URL`                   | No                 | Server          | Direct Redis URL for chat pub/sub; derived from Upstash settings if omitted                            |
+| `UPSTASH_REDIS_REST_URL`      | Yes                | Server          | Redis REST endpoint for sessions/rate limits                                                           |
+| `UPSTASH_REDIS_REST_TOKEN`    | Yes                | Server          | Redis REST token                                                                                       |
+| `SOLANA_DEVNET_RPC_URL`       | For devnet billing | Server          | Alchemy devnet RPC endpoint used to verify finalized payments                                          |
+| `SOLANA_MAINNET_RPC_URL`      | Recommended        | Server          | Mainnet RPC for token discovery, submission, and verification; otherwise uses Solana's public endpoint |
+| `SOLANA_PAYMENT_RECIPIENT`    | For billing        | Server          | Public wallet address that receives Creator payments                                                   |
+| `COINGECKO_API_KEY`           | For billing        | Server          | Demo API key for fresh SOL/USD quotes and token market data                                            |
+| `JUPITER_API_KEY`             | For token checkout | Server          | Jupiter token information and Swap V2 API key                                                          |
+| `SOLANA_DEVNET_USDT_MINT`     | No                 | Server          | Optional legacy dUSDT mint setting; must match the app's supported devnet mint                         |
 
-`NEXT_PUBLIC_*` values are inlined at build time. Rebuild the image when they change.
-
-Creator accounts have five days from account creation to use the app. Each
-$5 payment in native SOL on either network or an eligible mainnet wallet token
-adds one calendar month of access. Token payments swap to SOL and transfer it in one transaction.
-The server quotes SOL from CoinGecko and locks the amount for 15 minutes.
-Payments are manual. The server verifies finalized native SOL transfers on the
-correct network before extending access.
-Previously issued USDC and dUSDT requests can still be confirmed until their
-original expiry. Apply the `PaymentIntent` migrations before serving this version.
-Devnet SOL has no cash value.
+`NEXT_PUBLIC_*` values are inlined at build time. Rebuild the image when they change. Keep RPC URLs with API keys, `COINGECKO_API_KEY`, and `JUPITER_API_KEY` server-side. The devnet RPC URL must be an Alchemy devnet endpoint; the mainnet RPC falls back to Solana's public endpoint if omitted, but a dedicated endpoint is recommended. Apply the `PaymentIntent` migrations before using billing.
 
 Project chat uses Redis pub/sub for live delivery across server instances. Messages
 are visible for 12 hours; the running Node server removes expired database rows
@@ -313,7 +384,7 @@ The production image is a multi-stage build that runs the custom Next.js server 
 
 ```bash
 cp .env.docker.example .env.docker
-# Fill in Better Auth, Google OAuth, and Neon credentials
+# Fill in Better Auth, Google OAuth, Neon, Solana, and market API credentials
 
 docker compose up --build
 ```
@@ -354,25 +425,32 @@ Run from the repository root:
 
 All application routes require an authenticated session unless noted.
 
-| Method | Route                            | Purpose                                          |
-| ------ | -------------------------------- | ------------------------------------------------ |
-| `*`    | `/api/auth/[...all]`             | Better Auth handler (public)                     |
-| `GET`  | `/api/projects`                  | List projects visible to the current role        |
-| `POST` | `/api/projects`                  | Create a project (creator only)                  |
-| `GET`  | `/api/projects/:id`              | Get a project with videos, reviews, comments     |
-| `POST` | `/api/projects/:id/invite`       | Create a shareable editor invitation link |
-| `POST` | `/api/projects/:id/review`       | Approve or request revision                      |
-| `GET`  | `/api/projects/:id/comments`     | Page through project chat messages               |
-| `POST` | `/api/projects/:id/comments`     | Add a timestamped comment                        |
-| `POST` | `/api/projects/:id/publish`      | Publish the approved cut to YouTube              |
-| `POST` | `/api/upload/request`            | Authorize a video upload                         |
-| `POST` | `/api/upload/confirm`            | Confirm and register an uploaded video           |
-| `POST` | `/api/upload/cancel`             | Cancel a pending upload session                  |
-| `POST` | `/api/upload/thumbnail`          | Authorize a thumbnail upload                     |
-| `POST` | `/api/upload/thumbnail/confirm`  | Attach a confirmed thumbnail                     |
-| `GET`  | `/api/videos/:id/download`       | Issue a short-lived download URL                 |
-| `POST` | `/api/invitations/:token/accept` | Accept an editor invitation (editor only)        |
-| `WS`   | `/api/ws?projectId=:id`          | Live project chat and reconnection sync          |
+| Method         | Route                              | Purpose                                                                                  |
+| -------------- | ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| `*`            | `/api/auth/[...all]`               | Better Auth handler (public)                                                             |
+| `GET`          | `/api/projects`                    | List projects visible to the current role                                                |
+| `POST`         | `/api/projects`                    | Create a project (creator only)                                                          |
+| `GET`          | `/api/projects/:id`                | Get a project with videos, reviews, comments                                             |
+| `POST`         | `/api/projects/:id/invite`         | Create a shareable editor invitation link                                                |
+| `POST`         | `/api/projects/:id/review`         | Approve or request revision                                                              |
+| `GET`          | `/api/projects/:id/comments`       | Page through project chat messages                                                       |
+| `POST`         | `/api/projects/:id/comments`       | Add a timestamped comment                                                                |
+| `POST`         | `/api/projects/:id/publish`        | Publish the approved cut to YouTube                                                      |
+| `POST`         | `/api/upload/request`              | Authorize a video upload                                                                 |
+| `POST`         | `/api/upload/confirm`              | Confirm and register an uploaded video                                                   |
+| `POST`         | `/api/upload/cancel`               | Cancel a pending upload session                                                          |
+| `POST`         | `/api/upload/thumbnail`            | Authorize a thumbnail upload                                                             |
+| `POST`         | `/api/upload/thumbnail/confirm`    | Attach a confirmed thumbnail                                                             |
+| `GET`          | `/api/videos/:id/download`         | Issue a short-lived download URL                                                         |
+| `POST`         | `/api/invitations/:token/accept`   | Accept an editor invitation (editor only)                                                |
+| `GET` / `POST` | `/api/billing/intents`             | Load or create a 15-minute SOL payment intent (creator only)                             |
+| `GET`          | `/api/billing/wallet-tokens`       | Discover and assess mainnet wallet tokens (creator only)                                 |
+| `POST`         | `/api/billing/intents/:id/build`   | Build a Jupiter swap plus SOL payment (creator only)                                     |
+| `POST`         | `/api/billing/intents/:id/submit`  | Submit a signed mainnet token transaction (creator only)                                 |
+| `POST`         | `/api/billing/intents/:id/confirm` | Verify finalized payment and extend access (creator only)                                |
+| `GET`          | `/api/billing/recipient-accounts`  | Inspect legacy devnet token receiving accounts (public)                                  |
+| `GET` / `POST` | `/api/billing/recipient-setup`     | Solana Pay transaction request for legacy receiving account setup (public, rate limited) |
+| `WS`           | `/api/ws?projectId=:id`            | Live project chat and reconnection sync                                                  |
 
 ### Project lifecycle
 
@@ -395,6 +473,7 @@ DRAFT ──▶ IN_PROGRESS ──▶ IN_REVIEW ──▶ APPROVED ──▶ PUB
 
 - **Authentication:** Google OAuth through Better Auth with database-backed sessions, Redis secondary storage, and a five-minute signed cookie cache. Email and password sign-in is disabled.
 - **Authorization:** Every project route checks that the caller is the owner or assigned editor. Creator-only actions are role-gated.
+- **Billing:** Quotes and provider keys stay server-side. Mainnet token payments require eligible market data, a simulated transaction, the expected wallet signature, and finalized on-chain verification before access is extended.
 - **Uploads:** Presigned URLs are scoped to short-lived sessions, generated keys, and validated content types. The client cannot choose where an object lands.
 - **Downloads:** Buckets are private; downloads use five-minute presigned URLs issued after an access check.
 - **Rate limits:** Sliding-window limits of 60 req/min (general), 10 req/min (uploads), 5 req/min (strict), and 5 invitations per hour per owner. Auth also has its own 20 req/min limit.

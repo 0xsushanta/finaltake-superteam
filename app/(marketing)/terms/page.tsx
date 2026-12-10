@@ -27,12 +27,15 @@ const sections: LegalSection[] = [
     content: (
       <p>
         Finaltake lets a creator and an assigned editor work on a video project,
-        review an edited cut, and publish an approved video through the creator&apos;s
-        connected Google account. Creator access is free for five days from
-        account creation. After that, each verified payment of the quoted amount of devnet SOL extends access for one month. New payment requests accept only devnet SOL. Payments are manual and do not renew
-        automatically. Devnet SOL has no cash value, and the paying wallet
-        covers the Solana network fee.
-        See the <Link href="/pricing">pricing page</Link> for current details.
+        review an edited cut, and publish an approved video through the
+        creator&apos;s connected Google account. Creator access is free for five
+        days from account creation. After that, each verified payment of the
+        quoted SOL amount on Solana devnet or mainnet extends access for one
+        month. On mainnet, an eligible wallet token can be swapped to SOL as
+        part of the payment. Payments are manual and do not renew automatically.
+        Devnet SOL has no cash value, and the paying wallet covers Solana
+        network fees. See the <Link href="/pricing">pricing page</Link> for
+        current details.
       </p>
     ),
   },
@@ -41,11 +44,11 @@ const sections: LegalSection[] = [
     title: "Accounts and access",
     content: (
       <p>
-        Sign-in uses Google. You are responsible for keeping access to your Google
-        account secure and for activity under your Finaltake account. Creators
-        decide which editor to invite and should only share project access with
-        people they trust. Do not access another person&apos;s project without
-        permission.
+        Sign-in uses Google. You are responsible for keeping access to your
+        Google account secure and for activity under your Finaltake account.
+        Creators decide which editor to invite and should only share project
+        access with people they trust. Do not access another person&apos;s
+        project without permission.
       </p>
     ),
   },
@@ -54,12 +57,12 @@ const sections: LegalSection[] = [
     title: "Your content",
     content: (
       <p>
-        You retain rights to the videos, images, text and other material you add.
-        You give Finaltake permission to store, process and show that material to
-        project participants as needed to provide the service, and to send an
-        approved video and thumbnail to YouTube when the creator chooses to
-        publish. You are responsible for having the rights and permissions needed
-        to upload, share and publish your content.
+        You retain rights to the videos, images, text and other material you
+        add. You give Finaltake permission to store, process and show that
+        material to project participants as needed to provide the service, and
+        to send an approved video and thumbnail to YouTube when the creator
+        chooses to publish. You are responsible for having the rights and
+        permissions needed to upload, share and publish your content.
       </p>
     ),
   },
@@ -71,9 +74,12 @@ const sections: LegalSection[] = [
         Finaltake uses YouTube API Services. A creator must approve a cut before
         publishing it through Finaltake. The creator chooses whether the video
         is public, unlisted, or private before uploading it to YouTube. By using
-        Finaltake&apos;s YouTube features, you also agree to be
-        bound by the{" "}
-        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">
+        Finaltake&apos;s YouTube features, you also agree to be bound by the{" "}
+        <a
+          href="https://www.youtube.com/t/terms"
+          target="_blank"
+          rel="noreferrer"
+        >
           YouTube Terms of Service
         </a>
         . YouTube is a separate service with its own rules and availability.
@@ -85,10 +91,10 @@ const sections: LegalSection[] = [
     title: "Acceptable use",
     content: (
       <p>
-        Do not use Finaltake to upload unlawful content, infringe others&apos; rights,
-        interfere with the service, probe other accounts or projects, or evade
-        usage and security limits. We may restrict access when needed to protect
-        users or the service.
+        Do not use Finaltake to upload unlawful content, infringe others&apos;
+        rights, interfere with the service, probe other accounts or projects, or
+        evade usage and security limits. We may restrict access when needed to
+        protect users or the service.
       </p>
     ),
   },
